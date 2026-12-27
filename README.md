@@ -1,6 +1,6 @@
 # dev-ui: A button with your developer tools for Go
 
-A small button at the bottom right of every page while you develop. It lists the developer pages your app has: layout editor, settings, UI studio, monitor. Visitors never see it.
+A button with a bug icon at the bottom right of every page while you develop. It lists the developer pages your app has: layout editor, settings, UI studio, monitor. Visitors never see it.
 
 ![Dev button](screenshot.png)
 
