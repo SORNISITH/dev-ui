@@ -1,0 +1,59 @@
+# dev-ui: A button with your developer tools for Go
+
+A small button at the bottom right of every page while you develop. It lists the developer pages your app has: layout editor, settings, UI studio, monitor. Visitors never see it.
+
+![Dev button](screenshot.png)
+
+## Configuration
+
+```go
+err := devui.New(devui.Config{Router: r, Dev: true}).Init() // before the other modules
+```
+
+With `app-kit` it is already there.
+
+### Config
+
+| Field | Type | Default |
+| --- | --- | --- |
+| `Router` | `*gin.Engine` | required with `Dev` |
+| `Dev` | `bool` | `false`; `true` = the button, never with `GIN_MODE=release` |
+| `Prefix` | `string` | `/dev-tools.js`, address of the script |
+
+### Tools in the list
+
+| Module | Name | Page |
+| --- | --- | --- |
+| [layout-module-app](https://github.com/SORNISITH/layout-module-app) | Layout dev | `/layout-dev` |
+| [settings-api](https://github.com/SORNISITH/settings-api) | Settings dev | `/settings-dev` |
+| [ui-studio](https://github.com/SORNISITH/ui-studio) | UI studio | `/studio` |
+| [monitor-api](https://github.com/SORNISITH/monitor-api) | Monitor | `/admin/monitor` |
+
+- A module that your app does not use is not in the list.
+- Your own `Prefix` of a module works too, the address comes from the router.
+
+## Custom
+
+```go
+devui.Config{Router: r, Dev: true, Prefix: "/my-tools.js"}
+```
+
+Colors come from [theme-ui](https://github.com/SORNISITH/theme-ui).
+
+## API
+
+```go
+func New(config Config) *Module
+func (m *Module) Init() error
+func (m *Module) Tools() []Tool // {Name: "Layout dev", URL: "/layout-dev"}
+```
+
+## Endpoints
+
+| Method | Path | Returns |
+| --- | --- | --- |
+| GET | `/dev-tools.js` | the button, only for a browser on this computer |
+
+## Limits
+
+- No button on pages that the app packs with gzip, and on pages that allow no scripts.
