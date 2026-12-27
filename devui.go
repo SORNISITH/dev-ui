@@ -23,9 +23,11 @@ var script string
 
 // Config [Public]: settings.
 type Config struct {
-	Router *gin.Engine // required with Dev
-	Dev    bool        // true = the button on this computer; false (default) or GIN_MODE=release = nothing
-	Prefix string      // "/dev-tools.js" (default)
+	Router *gin.Engine               // required with Dev
+	Dev    bool                      // true = the button on this computer; false (default) or GIN_MODE=release = nothing
+	Prefix string                    // "/dev-tools.js" (default)
+	Tools  []Tool                    // []devui.Tool{{Name: "Emails", URL: "/dev/emails"}}: your own pages, at the end of the list
+	Allow  func(c *gin.Context) bool // who sees the button; this computer only (default)
 }
 
 // Module [Public]: shows a button with the developer pages of the app on every page.
@@ -48,6 +50,9 @@ var known = []struct{ module, name string }{
 // New [Public]: creates the module.
 func New(config Config) *Module {
 	config.Prefix = cmp.Or(config.Prefix, "/dev-tools.js")
+	if config.Allow == nil {
+		config.Allow = func(c *gin.Context) bool { return kit.Local(c.Request) }
+	}
 	return &Module{config: config}
 }
 
@@ -85,13 +90,13 @@ func (m *Module) Tools() []Tool {
 			tools = append(tools, Tool{Name: one.name, URL: url})
 		}
 	}
-	return tools
+	return append(tools, m.config.Tools...)
 }
 
 // button [Private]: adds the script after the HTML of a page.
 func (m *Module) button(c *gin.Context) {
 	// a browser says "document" for a page, other words for frames and scripts
-	if to := c.GetHeader("Sec-Fetch-Dest"); c.Request.Method != http.MethodGet || to != "" && to != "document" || !kit.Local(c.Request) {
+	if to := c.GetHeader("Sec-Fetch-Dest"); c.Request.Method != http.MethodGet || to != "" && to != "document" || !m.config.Allow(c) {
 		return
 	}
 	page := &pageWriter{ResponseWriter: c.Writer}
@@ -144,7 +149,7 @@ func (w *pageWriter) Flush() {
 
 // handleScript [Route]: GET /dev-tools.js
 func (m *Module) handleScript(c *gin.Context) {
-	if !kit.Local(c.Request) {
+	if !m.config.Allow(c) {
 		c.AbortWithStatus(http.StatusForbidden)
 		return
 	}

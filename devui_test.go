@@ -73,6 +73,13 @@ func TestButton(t *testing.T) {
 	if w := get(dev, "/dev-tools.js", away, "script"); w.Code != http.StatusForbidden {
 		t.Errorf("script from another computer: %d", w.Code)
 	}
+	open := app(t, Config{Dev: true, Tools: []Tool{{Name: "Emails", URL: "/dev/emails"}}, Allow: func(*gin.Context) bool { return true }})
+	if w := get(open, "/", away, "document"); !strings.Contains(w.Body.String(), "/dev-tools.js") {
+		t.Error("Allow is not used")
+	}
+	if w := get(open, "/dev-tools.js", away, "script"); !strings.Contains(w.Body.String(), `{"name":"Emails","url":"/dev/emails"}`) {
+		t.Errorf("own page: %s", w.Body)
+	}
 	gin.SetMode(gin.ReleaseMode)
 	defer gin.SetMode(gin.TestMode)
 	if w := get(app(t, Config{Dev: true}), "/dev-tools.js", here, "script"); w.Code != http.StatusNotFound {

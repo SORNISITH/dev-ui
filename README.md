@@ -1,6 +1,6 @@
 # dev-ui: A button with your developer tools for Go
 
-A button with a bug icon at the bottom right of every page while you develop. It lists the developer pages your app has: layout editor, settings, UI studio, monitor. Visitors never see it.
+A button with a bug icon at the bottom right of every page while you develop. It lists the developer pages your app has: layout editor, settings, UI studio, monitor. Visitors never see it. Try it in the [live demo](https://sornisith.github.io/layout-demo/).
 
 ![Dev button](screenshot.png)
 
@@ -19,6 +19,8 @@ With `app-kit` it is already there.
 | `Router` | `*gin.Engine` | required with `Dev` |
 | `Dev` | `bool` | `false`; `true` = the button, never with `GIN_MODE=release` |
 | `Prefix` | `string` | `/dev-tools.js`, address of the script |
+| `Tools` | `[]Tool` | none; your own pages, at the end of the list |
+| `Allow` | `func(*gin.Context) bool` | only this computer |
 
 ### Tools in the list
 
@@ -35,10 +37,10 @@ With `app-kit` it is already there.
 ## Custom
 
 ```go
-devui.Config{Router: r, Dev: true, Prefix: "/my-tools.js"}
+devui.Config{Router: r, Dev: true, Tools: []devui.Tool{{Name: "Emails", URL: "/dev/emails"}}}
 ```
 
-Colors come from [theme-ui](https://github.com/SORNISITH/theme-ui).
+Colors of the list come from [theme-ui](https://github.com/SORNISITH/theme-ui).
 
 ## API
 
