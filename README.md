@@ -1,5 +1,7 @@
 # dev-ui: A button with your developer tools for Go
 
+**[Example](https://sornisith.github.io/example/dev-ui)**
+
 A button with a bug icon at the bottom right of every page while you develop. It lists the developer pages your app has: layout editor, settings, UI studio, monitor. Visitors never see it. Try it in the [live demo](https://sornisith.github.io/layout-demo/).
 
 ![Dev button](screenshot.png)
